@@ -1,0 +1,7 @@
+# Ferrari 458 Italia — Interactive 3D PBR Showroom & Turbo Simulator
+
+> Real-time Three.js WebGL PBR showroom featuring a Draco-compressed Ferrari 458 Italia, HDR reflections, factory and custom paint finishes, forged/carbon rims, 4-wheel speed telemetry, Web Audio turbo boost, and exhaust flames.
+
+- Live URL: https://tejapriyan-ferrari-showroom.vercel.app/
+- Repository: https://github.com/TejaPriyan/ferrari-showroom
+- Author: Teja Priyan (https://github.com/TejaPriyan)

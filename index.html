@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ferrari 458 Italia — Interactive 3D PBR Showroom &amp; Turbo Simulator</title>
+  <meta name="description" content="Explore an interactive Three.js PBR 3D Ferrari 458 Italia showroom in your browser with factory metallic paint presets, gloss/matte clearcoat, forged rims, 360 camera presets, Web Audio turbo boost, and exhaust flames.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#121418">
+  <link rel="canonical" href="https://tejapriyan-ferrari-showroom.vercel.app/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tejapriyan-ferrari-showroom.vercel.app/">
+  <meta property="og:site_name" content="Ferrari 458 Italia 3D Showroom">
+  <meta property="og:title" content="Ferrari 458 Italia — Interactive 3D PBR Showroom &amp; Turbo Simulator">
+  <meta property="og:description" content="Customize a real-time WebGL PBR Ferrari 458 Italia with HDR studio lighting, clearcoat/matte finishes, wheel speed control, turbo boost flames, and GLB download.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ferrari 458 Italia — 3D PBR Showroom &amp; Turbo Simulator">
+  <meta name="twitter:description" content="Real-time Three.js PBR Ferrari 458 Italia showroom with HDR reflections, metallic paint configurator, and synthesized Web Audio turbo boost.">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Ferrari 458 Italia 3D Showroom & Turbo Simulator",
+          "url": "https://tejapriyan-ferrari-showroom.vercel.app/",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Web Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "description": "Interactive Three.js WebGL PBR 3D showroom featuring a Draco-compressed Ferrari 458 Italia model, HDR studio reflections, custom paint and clearcoat finishes, camera angle presets, animated 4-wheel drive, and Web Audio turbo boost with exhaust flames.",
+          "author": { "@type": "Person", "name": "Teja Priyan", "url": "https://github.com/TejaPriyan" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Does the Ferrari 458 Italia 3D Showroom run directly in the browser?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. It renders locally in your browser using Three.js WebGL2, ACES Filmic tone mapping, HDR environment reflections, and Draco-compressed GLB geometry."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What customization and simulation controls are included?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "You can switch between 6 factory Ferrari paints or pick any custom metallic tint, toggle Gloss Clearcoat vs Matte Satin, change wheel rims, adjust 4-wheel drive speed up to 180 MPH, engage Turbo Boost with flames and Web Audio sound, and jump between 4 camera presets."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ferrari-red: #d40000;
+      --ferrari-yellow: #ffdf00;
+      --turbo-cyan: #00f2fe;
+      --turbo-orange: #ff5722;
+      --bg-dark: #121418;
+      --panel-bg: rgba(18, 22, 30, 0.82);
+      --border-glow: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Studio Ambient Vignette */
+    .vignette {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(10, 12, 16, 0.65) 100%);
+    }
+
+    /* Header Brand */
+    header {
+      position: absolute;
+      top: 24px;
+      left: 32px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .brand-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #ffffff 40%, #a4abbd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--ferrari-red);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+      -webkit-text-fill-color: initial;
+      box-shadow: 0 0 12px rgba(212, 0, 0, 0.6);
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: #9299ab;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Top Action Bar */
+    .top-actions {
+      position: absolute;
+      top: 24px;
+      right: 32px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glow);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, #e52d27 0%, #b31217 100%);
+      border: 1px solid rgba(255, 100, 100, 0.4);
+      box-shadow: 0 4px 18px rgba(229, 45, 39, 0.4);
+    }
+
+    .btn-download:hover {
+      box-shadow: 0 6px 24px rgba(229, 45, 39, 0.65);
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    /* Left Control Panel (Color & Materials) */
+    .controls-panel {
+      position: absolute;
+      left: 32px;
+      bottom: 32px;
+      z-index: 10;
+      background: var(--panel-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 22px;
+      width: 290px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .panel-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #8b92a3;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .color-presets {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .color-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.15);
+      border-color: #fff;
+    }
+
+    .color-swatch.active {
+      transform: scale(1.18);
+      border-color: #fff;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.6);
+    }
+
+    .custom-color-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+
+    .custom-color-picker input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      background: none;
+    }
+
+    .custom-color-picker input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .custom-color-picker input[type="color"]::-webkit-color-swatch {
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+    }
+
+    .custom-color-label {
+      font-size: 12px;
+      color: #b0b7c7;
+    }
+
+    /* Finish Selector */
+    .finish-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .finish-btn {
+      background: transparent;
+      border: none;
+      color: #8b92a3;
+      padding: 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .finish-btn.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Right Telemetry / Turbo Control Panel */
+    .telemetry-panel {
+      position: absolute;
+      right: 32px;
+      bottom: 32px;
+      z-index: 10;
+      background: var(--panel-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 22px;
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Digital Dashboard Meters */
+    .gauge-cluster {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .gauge-card {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .gauge-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8b92a3;
+    }
+
+    .gauge-value {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .gauge-unit {
+      font-size: 11px;
+      font-weight: 400;
+      color: #636b7c;
+      margin-left: 2px;
+    }
+
+    /* Turbo Boost Button */
+    .btn-turbo {
+      background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      color: #fff;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(0, 198, 255, 0.35);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-turbo:hover {
+      box-shadow: 0 8px 30px rgba(0, 198, 255, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .btn-turbo.active {
+      background: linear-gradient(135deg, #ff0844 0%, #ff5722 100%);
+      border-color: rgba(255, 87, 34, 0.8);
+      box-shadow: 0 0 35px rgba(255, 8, 68, 0.8), 0 0 60px rgba(255, 87, 34, 0.5);
+      animation: pulse-turbo 0.8s infinite alternate;
+    }
+
+    @keyframes pulse-turbo {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.03); }
+    }
+
+    /* Wheel Speed Slider */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #a0a6b7;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #00c6ff;
+      box-shadow: 0 0 10px #00c6ff;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    /* Camera Preset Buttons */
+    .cam-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .cam-btn {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #9299ab;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cam-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .cam-btn.active {
+      background: rgba(0, 198, 255, 0.2);
+      border-color: #00c6ff;
+      color: #00c6ff;
+    }
+
+    /* Loading Overlay */
+    #loader {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #0d0f13;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: opacity 0.6s ease;
+    }
+
+    .spinner {
+      width: 54px;
+      height: 54px;
+      border: 4px solid rgba(212, 0, 0, 0.2);
+      border-top-color: var(--ferrari-red);
+      border-radius: 50%;
+      animation: spin 0.8s infinite linear;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .loader-text {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: #98a0b3;
+      text-transform: uppercase;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .controls-panel, .telemetry-panel {
+        width: calc(50% - 24px);
+        bottom: 16px;
+      }
+      .controls-panel { left: 16px; }
+      .telemetry-panel { right: 16px; }
+      header { top: 16px; left: 16px; }
+      .top-actions { top: 16px; right: 16px; }
+    }
+  </style>
+
+  <!-- Three.js Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <div id="loader">
+    <div class="spinner"></div>
+    <div class="loader-text" id="loader-status">Assembling Ferrari 458 Italia...</div>
+  </div>
+
+  <div class="vignette"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand-title">
+      FERRARI 458
+      <span class="brand-badge">ITALIA V8</span>
+    </div>
+    <div class="brand-sub">Real-Time PBR Simulation & Turbo Jet Engine</div>
+  </header>
+
+  <!-- Top Actions -->
+  <div class="top-actions">
+    <button class="btn" id="btn-sound">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+      <span id="sound-status">Audio: ON</span>
+    </button>
+    <a href="ferrari.glb" download="ferrari.glb" class="btn btn-download">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      Download .GLB
+    </a>
+  </div>
+
+  <!-- Left Panel: Colors & Materials -->
+  <div class="controls-panel">
+    <div>
+      <div class="panel-section-title">
+        <span>Factory Colors</span>
+        <span id="color-name" style="color: #fff;">Nero Daytona (Black)</span>
+      </div>
+      <div class="color-presets" role="group" aria-label="Factory Ferrari paint colors">
+        <button type="button" class="color-swatch active" data-color="#0a0a0a" data-name="Nero Daytona (Black)" style="background: #111;" title="Nero Daytona" aria-label="Nero Daytona Black"></button>
+        <button type="button" class="color-swatch" data-color="#d40000" data-name="Rosso Corsa (Red)" style="background: #d40000;" title="Rosso Corsa" aria-label="Rosso Corsa Red"></button>
+        <button type="button" class="color-swatch" data-color="#ffbf00" data-name="Giallo Modena (Yellow)" style="background: #ffbf00;" title="Giallo Modena" aria-label="Giallo Modena Yellow"></button>
+        <button type="button" class="color-swatch" data-color="#002b66" data-name="Blu Tour de France (Blue)" style="background: #002b66;" title="Blu Tour de France" aria-label="Blu Tour de France Blue"></button>
+        <button type="button" class="color-swatch" data-color="#606670" data-name="Grigio Silverstone" style="background: #606670;" title="Grigio Silverstone" aria-label="Grigio Silverstone"></button>
+        <button type="button" class="color-swatch" data-color="#f5f5f5" data-name="Bianco Avus (White)" style="background: #f5f5f5;" title="Bianco Avus" aria-label="Bianco Avus White"></button>
+      </div>
+    </div>
+
+    <label class="custom-color-picker">
+      <input type="color" id="custom-color-input" value="#0a0a0a">
+      <span class="custom-color-label">Custom Metallic Tint</span>
+    </label>
+
+    <div>
+      <div class="panel-section-title">Paint Finish</div>
+      <div class="finish-toggle">
+        <button class="finish-btn active" id="btn-gloss">Gloss Clearcoat</button>
+        <button class="finish-btn" id="btn-matte">Matte Satin</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-section-title">Wheel Rims</div>
+      <div class="finish-toggle">
+        <button class="finish-btn active" id="btn-rim-chrome">Forged Silver</button>
+        <button class="finish-btn" id="btn-rim-black">Carbon Dark</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel: Telemetry & Turbo -->
+  <div class="telemetry-panel">
+    <div class="gauge-cluster">
+      <div class="gauge-card">
+        <div class="gauge-label">Engine RPM</div>
+        <div class="gauge-value"><span id="val-rpm">2,400</span><span class="gauge-unit">RPM</span></div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-label">Turbo Boost</div>
+        <div class="gauge-value"><span id="val-boost" style="color: #00f2fe;">4.2</span><span class="gauge-unit">PSI</span></div>
+      </div>
+    </div>
+
+    <!-- 4-Wheel Speed Control -->
+    <div class="slider-group">
+      <div class="slider-header">
+        <span>All 4 Wheels Drive</span>
+        <span id="speed-label">45 MPH</span>
+      </div>
+      <input type="range" id="wheel-speed-slider" min="0" max="180" value="45">
+    </div>
+
+    <!-- Turbo Boost Button -->
+    <button class="btn-turbo" id="btn-turbo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+      ENGAGE TURBO BOOST
+    </button>
+
+    <!-- Camera Presets -->
+    <div>
+      <div class="panel-section-title">Camera Angles</div>
+      <div class="cam-presets">
+        <button class="cam-btn active" data-cam="orbit">360 Orbit</button>
+        <button class="cam-btn" data-cam="rear">Turbo Exhaust</button>
+        <button class="cam-btn" data-cam="side">Profile</button>
+        <button class="cam-btn" data-cam="wheel">Wheel / Rim</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <!-- Showroom 3D Engine Script -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
+    // State Variables
+    let scene, camera, renderer, controls, grid;
+    let carModel, bodyMaterial, detailsMaterial, glassMaterial;
+    const wheels = [];
+    let isTurbo = false;
+    let targetSpeed = 45;
+    let currentSpeed = 45;
+    let currentRpm = 2400;
+    let currentBoost = 4.2;
+    let audioContext;
+    let soundEnabled = true;
+    let cameraAnimId = 0;
+
+    // Turbo Particle Flame Systems
+    let exhaustFlames = [];
+
+    // DOM Elements
+    const loaderElem = document.getElementById('loader');
+    const loaderStatus = document.getElementById('loader-status');
+    const rpmVal = document.getElementById('val-rpm');
+    const boostVal = document.getElementById('val-boost');
+    const speedLabel = document.getElementById('speed-label');
+    const speedSlider = document.getElementById('wheel-speed-slider');
+    const turboBtn = document.getElementById('btn-turbo');
+    const colorSwatches = document.querySelectorAll('.color-swatch');
+    const customColorInput = document.getElementById('custom-color-input');
+    const colorNameElem = document.getElementById('color-name');
+    const glossBtn = document.getElementById('btn-gloss');
+    const matteBtn = document.getElementById('btn-matte');
+    const rimChromeBtn = document.getElementById('btn-rim-chrome');
+    const rimBlackBtn = document.getElementById('btn-rim-black');
+    const camButtons = document.querySelectorAll('.cam-btn');
+    const soundBtn = document.getElementById('btn-sound');
+    const soundStatus = document.getElementById('sound-status');
+
+    init();
+
+    function init() {
+      const container = document.getElementById('canvas-container');
+
+      // 1. Scene
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1a1d24);
+      scene.fog = new THREE.Fog(0x1a1d24, 12, 22);
+
+      // 2. Camera
+      camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(4.25, 1.4, -4.5);
+
+      // 3. Renderer
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // 4. Orbit Controls
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 0.5, 0);
+      controls.maxDistance = 12;
+      controls.minDistance = 2.2;
+      controls.maxPolarAngle = THREE.MathUtils.degToRad(88); // prevent floor clip
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.autoRotate = false;
+      controls.autoRotateSpeed = 0.8;
+      controls.update();
+
+      // 5. Studio Environment Reflection via RGBELoader
+      new RGBELoader().load(
+        'venice_sunset_1k.hdr',
+        (texture) => {
+          texture.mapping = THREE.EquirectangularReflectionMapping;
+          scene.environment = texture;
+        },
+        undefined,
+        (err) => console.warn('Could not load HDR environment, using direct lights.', err)
+      );
+
+      // 6. Direct Studio Lights
+      setupLighting();
+
+      // 7. Showroom Reflective Floor Grid
+      setupFloor();
+
+      // 8. Materials
+      setupMaterials();
+
+      // 9. Load Draco-Compressed Ferrari GLB
+      loadFerrari();
+
+      // 10. UI & Audio
+      setupControls();
+      setupAudio();
+
+      // 11. Window Resize
+      window.addEventListener('resize', onWindowResize);
+
+      // 12. Main Animation Loop
+      animate();
+    }
+
+    function setupLighting() {
+      const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+      scene.add(ambientLight);
+
+      // Main Spotlight Overhead
+      const dirLight = new THREE.DirectionalLight(0xffffff, 2.5);
+      dirLight.position.set(5, 8, 4);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      // Cool Rim Light
+      const rimLight = new THREE.DirectionalLight(0x00c6ff, 1.8);
+      rimLight.position.set(-5, 4, -5);
+      scene.add(rimLight);
+
+      // Warm Soft Fill
+      const warmLight = new THREE.DirectionalLight(0xff8833, 1.2);
+      warmLight.position.set(-3, 3, 5);
+      scene.add(warmLight);
+    }
+
+    function setupFloor() {
+      // Floor plane
+      const floorGeo = new THREE.PlaneGeometry(35, 35);
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x14171d,
+        roughness: 0.25,
+        metalness: 0.6
+      });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Cyber Studio Grid Helper
+      grid = new THREE.GridHelper(24, 48, 0xd40000, 0x2b313d);
+      grid.position.y = 0.002;
+      grid.material.opacity = 0.45;
+      grid.material.transparent = true;
+      grid.material.depthWrite = false;
+      scene.add(grid);
+
+      // Subtle Red Stage Ring
+      const ringGeo = new THREE.RingGeometry(2.3, 2.38, 64);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xd40000,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.6
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.004;
+      scene.add(ring);
+    }
+
+    function setupMaterials() {
+      bodyMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0x0a0a0a,
+        metalness: 0.92,
+        roughness: 0.12,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.03
+      });
+
+      detailsMaterial = new THREE.MeshStandardMaterial({
+        color: 0xdcdcdc,
+        metalness: 0.95,
+        roughness: 0.18
+      });
+
+      glassMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        metalness: 0.25,
+        roughness: 0.02,
+        transmission: 0.92,
+        transparent: true,
+        opacity: 0.4
+      });
+    }
+
+    function loadFerrari() {
+      // 1. Ambient Occlusion Contact Shadow Map
+      const shadowTexture = new THREE.TextureLoader().load('ferrari_ao.png');
+
+      // 2. Setup DRACO Decoder (Required for Three.js ferrari.glb)
+      const dracoLoader = new DRACOLoader();
+      dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+
+      // 3. GLTFLoader
+      const loader = new GLTFLoader();
+      loader.setDRACOLoader(dracoLoader);
+
+      loader.load(
+        'ferrari.glb',
+        (gltf) => {
+          carModel = gltf.scene.children[0] || gltf.scene;
+
+          // Assign Ultra PBR Materials
+          const bodyMesh = carModel.getObjectByName('body');
+          if (bodyMesh) bodyMesh.material = bodyMaterial;
+
+          ['rim_fl', 'rim_fr', 'rim_rr', 'rim_rl', 'trim'].forEach(name => {
+            const m = carModel.getObjectByName(name);
+            if (m) m.material = detailsMaterial;
+          });
+
+          const glassMesh = carModel.getObjectByName('glass');
+          if (glassMesh) glassMesh.material = glassMaterial;
+
+          // Collect all 4 wheels for rotation
+          const wheelNames = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'];
+          wheelNames.forEach(name => {
+            const w = carModel.getObjectByName(name);
+            if (w) wheels.push(w);
+          });
+
+          // Add contact shadow quad underneath car
+          const shadowPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.655 * 4, 1.3 * 4),
+            new THREE.MeshBasicMaterial({
+              map: shadowTexture,
+              blending: THREE.MultiplyBlending,
+              toneMapped: false,
+              transparent: true,
+              premultipliedAlpha: true
+            })
+          );
+          shadowPlane.rotation.x = -Math.PI / 2;
+          shadowPlane.renderOrder = 2;
+          shadowPlane.position.y = 0.003;
+          carModel.add(shadowPlane);
+
+          // Setup Turbo Twin Exhaust Flame Emitters at Rear
+          setupTurboFlames();
+
+          scene.add(carModel);
+
+          // Fade out loader
+          loaderElem.style.opacity = '0';
+          setTimeout(() => loaderElem.style.display = 'none', 600);
+        },
+        (xhr) => {
+          if (xhr.lengthComputable) {
+            const percent = Math.round((xhr.loaded / xhr.total) * 100);
+            loaderStatus.innerText = `Loading Ferrari 3D Assets... ${percent}%`;
+          }
+        },
+        (error) => {
+          console.error('DRACO / GLTF Error:', error);
+          loaderStatus.innerText = 'Could not load 3D model. Check your connection and reload.';
+        }
+      );
+    }
+
+    function setupTurboFlames() {
+      // Dual exhaust pipe tips at rear
+      const flameConfigs = [
+        { x: -0.25, y: 0.45, z: 1.95 },
+        { x: 0.25, y: 0.45, z: 1.95 }
+      ];
+
+      flameConfigs.forEach(cfg => {
+        const flameGroup = new THREE.Group();
+        flameGroup.position.set(cfg.x, cfg.y, cfg.z);
+
+        // Outer Flame Plume Cone (facing backwards along Z)
+        const outerGeo = new THREE.ConeGeometry(0.08, 0.5, 16);
+        outerGeo.rotateX(Math.PI / 2);
+        outerGeo.translate(0, 0, 0.25);
+
+        const outerMat = new THREE.MeshBasicMaterial({
+          color: 0x00f2fe,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending
+        });
+        const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+        flameGroup.add(outerMesh);
+
+        // Core Hot Flame Cone
+        const coreGeo = new THREE.ConeGeometry(0.04, 0.35, 16);
+        coreGeo.rotateX(Math.PI / 2);
+        coreGeo.translate(0, 0, 0.17);
+
+        const coreMat = new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending
+        });
+        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+        flameGroup.add(coreMesh);
+
+        // Dynamic Exhaust Light
+        const light = new THREE.PointLight(0x00f2fe, 0, 4);
+        light.position.set(0, 0, 0.2);
+        flameGroup.add(light);
+
+        carModel.add(flameGroup);
+
+        exhaustFlames.push({
+          group: flameGroup,
+          outerMesh,
+          outerMat,
+          coreMat,
+          light
+        });
+      });
+    }
+
+    function setupControls() {
+      // Color Presets
+      colorSwatches.forEach(swatch => {
+        swatch.addEventListener('click', () => {
+          colorSwatches.forEach(s => s.classList.remove('active'));
+          swatch.classList.add('active');
+          const hex = swatch.getAttribute('data-color');
+          const name = swatch.getAttribute('data-name');
+          applyBodyColor(hex, name);
+          customColorInput.value = hex;
+        });
+      });
+
+      // Custom Color Picker
+      customColorInput.addEventListener('input', (e) => {
+        colorSwatches.forEach(s => s.classList.remove('active'));
+        applyBodyColor(e.target.value, 'Custom Tint');
+      });
+
+      // Gloss Clearcoat vs Matte Satin
+      glossBtn.addEventListener('click', () => {
+        glossBtn.classList.add('active');
+        matteBtn.classList.remove('active');
+        if (bodyMaterial) {
+          bodyMaterial.clearcoat = 1.0;
+          bodyMaterial.clearcoatRoughness = 0.03;
+          bodyMaterial.roughness = 0.15;
+        }
+      });
+
+      matteBtn.addEventListener('click', () => {
+        matteBtn.classList.add('active');
+        glossBtn.classList.remove('active');
+        if (bodyMaterial) {
+          bodyMaterial.clearcoat = 0.0;
+          bodyMaterial.clearcoatRoughness = 0.4;
+          bodyMaterial.roughness = 0.55;
+        }
+      });
+
+      // Rim Finishes
+      rimChromeBtn.addEventListener('click', () => {
+        rimChromeBtn.classList.add('active');
+        rimBlackBtn.classList.remove('active');
+        if (detailsMaterial) {
+          detailsMaterial.color.setHex(0xdcdcdc);
+          detailsMaterial.roughness = 0.18;
+        }
+      });
+
+      rimBlackBtn.addEventListener('click', () => {
+        rimBlackBtn.classList.add('active');
+        rimChromeBtn.classList.remove('active');
+        if (detailsMaterial) {
+          detailsMaterial.color.setHex(0x181818);
+          detailsMaterial.roughness = 0.35;
+        }
+      });
+
+      // Wheel Speed Slider
+      speedSlider.addEventListener('input', (e) => {
+        targetSpeed = parseFloat(e.target.value);
+        speedLabel.innerText = `${Math.round(targetSpeed)} MPH`;
+      });
+
+      // Turbo Boost Button
+      turboBtn.addEventListener('click', toggleTurbo);
+
+      // Camera Presets
+      camButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          camButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const camType = btn.getAttribute('data-cam');
+          switchCamera(camType);
+        });
+      });
+
+      // Audio Toggle
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundStatus.innerText = soundEnabled ? 'Audio: ON' : 'Audio: OFF';
+        if (!soundEnabled && audioContext) {
+          audioContext.suspend();
+        } else if (soundEnabled && audioContext) {
+          audioContext.resume();
+        }
+      });
+    }
+
+    function applyBodyColor(hex, name) {
+      if (bodyMaterial) {
+        bodyMaterial.color.set(hex);
+      }
+      colorNameElem.innerText = name;
+    }
+
+    function toggleTurbo() {
+      isTurbo = !isTurbo;
+      if (isTurbo) {
+        turboBtn.classList.add('active');
+        turboBtn.innerHTML = `
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+          TURBO ACTIVE (24 PSI)
+        `;
+        targetSpeed = 160;
+        speedSlider.value = 160;
+        speedLabel.innerText = '160 MPH';
+        playTurboSound();
+      } else {
+        turboBtn.classList.remove('active');
+        turboBtn.innerHTML = `
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+          ENGAGE TURBO BOOST
+        `;
+        targetSpeed = 45;
+        speedSlider.value = 45;
+        speedLabel.innerText = '45 MPH';
+        playBlowOffSound();
+      }
+    }
+
+    function switchCamera(type) {
+      controls.autoRotate = false;
+      const targetPos = new THREE.Vector3();
+      const lookAtPos = new THREE.Vector3(0, 0.5, 0);
+
+      switch (type) {
+        case 'orbit':
+          targetPos.set(4.25, 1.4, -4.5);
+          controls.autoRotate = true;
+          break;
+        case 'rear':
+          targetPos.set(0.0, 0.8, 4.2);
+          lookAtPos.set(0, 0.5, 1.0);
+          break;
+        case 'side':
+          targetPos.set(5.2, 0.9, 0.0);
+          break;
+        case 'wheel':
+          targetPos.set(-2.0, 0.45, -1.8);
+          lookAtPos.set(-0.9, 0.35, -1.2);
+          break;
+      }
+
+      animateCameraTo(targetPos, lookAtPos);
+    }
+
+    function animateCameraTo(targetPos, lookAtPos) {
+      if (cameraAnimId) cancelAnimationFrame(cameraAnimId);
+      const startPos = camera.position.clone();
+      const startTarget = controls.target.clone();
+      let progress = 0;
+
+      function step() {
+        progress += 0.05;
+        if (progress <= 1) {
+          camera.position.lerpVectors(startPos, targetPos, easeOutCubic(progress));
+          controls.target.lerpVectors(startTarget, lookAtPos, easeOutCubic(progress));
+          cameraAnimId = requestAnimationFrame(step);
+        } else {
+          cameraAnimId = 0;
+        }
+      }
+      cameraAnimId = requestAnimationFrame(step);
+    }
+
+    function easeOutCubic(x) {
+      return 1 - Math.pow(1 - x, 3);
+    }
+
+    // Audio Engine Synthesizer (Pure Web Audio API)
+    function setupAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioContext = new AudioCtx();
+      } catch (e) {
+        console.warn('Web Audio not supported');
+      }
+    }
+
+    function playTurboSound() {
+      if (!soundEnabled || !audioContext) return;
+      if (audioContext.state === 'suspended') audioContext.resume();
+
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(350, audioContext.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1500, audioContext.currentTime + 1.2);
+
+      gain.gain.setValueAtTime(0.01, audioContext.currentTime);
+      gain.gain.linearRampToValueAtTime(0.08, audioContext.currentTime + 0.3);
+      gain.gain.linearRampToValueAtTime(0.04, audioContext.currentTime + 1.2);
+
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+
+      osc.start();
+      osc.stop(audioContext.currentTime + 1.4);
+    }
+
+    function playBlowOffSound() {
+      if (!soundEnabled || !audioContext) return;
+      if (audioContext.state === 'suspended') audioContext.resume();
+
+      const bufferSize = audioContext.sampleRate * 0.5;
+      const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+      const output = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+
+      const whiteNoise = audioContext.createBufferSource();
+      whiteNoise.buffer = buffer;
+
+      const filter = audioContext.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2400, audioContext.currentTime);
+      filter.Q.setValueAtTime(3.5, audioContext.currentTime);
+
+      const gain = audioContext.createGain();
+      gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.45);
+
+      whiteNoise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioContext.destination);
+
+      whiteNoise.start();
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // Main Simulation Frame Loop
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = clock.getDelta();
+      const time = clock.getElapsedTime();
+
+      // Smooth Speed & Telemetry
+      currentSpeed += (targetSpeed - currentSpeed) * 0.08;
+      currentRpm = 1000 + (currentSpeed / 180) * 7800;
+      currentBoost = isTurbo ? (18.5 + Math.sin(time * 14) * 2.5) : (1.0 + (currentSpeed / 180) * 6.5);
+
+      rpmVal.innerText = Math.round(currentRpm).toLocaleString();
+      boostVal.innerText = currentBoost.toFixed(1);
+
+      // All 4 Wheels Continuous Rotation
+      const wheelRotationStep = (currentSpeed * 0.16) * delta;
+      wheels.forEach(wheel => {
+        wheel.rotation.x += wheelRotationStep;
+      });
+
+      // Grid Movement for illusion of motion
+      if (grid) {
+        grid.position.z = (time * (currentSpeed * 0.08)) % 0.5;
+      }
+
+      // Turbo Exhaust Flame Animation
+      exhaustFlames.forEach(flame => {
+        if (isTurbo) {
+          const flameScaleZ = 1.0 + Math.sin(time * 48) * 0.45 + Math.random() * 0.3;
+          const flameScaleXY = 0.9 + Math.random() * 0.35;
+          flame.outerMesh.scale.set(flameScaleXY, flameScaleXY, flameScaleZ);
+
+          flame.outerMat.opacity = 0.85 + Math.random() * 0.15;
+          flame.coreMat.opacity = 0.95;
+          flame.light.intensity = 3.0 + Math.random() * 1.5;
+
+          // Color flicker between neon cyan and fiery amber
+          flame.outerMat.color.setHex(Math.random() > 0.25 ? 0x00f2fe : 0xff7700);
+        } else {
+          flame.outerMesh.scale.set(0.01, 0.01, 0.01);
+          flame.outerMat.opacity = 0.0;
+          flame.coreMat.opacity = 0.0;
+          flame.light.intensity = 0.0;
+        }
+      });
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+  </script>
+</body>
+</html>

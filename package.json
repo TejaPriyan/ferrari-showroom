@@ -1,0 +1,10 @@
+{
+  "name": "ferrari-showroom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive Three.js PBR 3D Ferrari 458 Italia showroom and turbo simulator.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/smoke.test.js"
+  }
+}
